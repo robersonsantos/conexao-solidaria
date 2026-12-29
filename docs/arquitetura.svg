@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" font-family="Segoe UI, Arial, sans-serif" font-size="15">
+  <defs>
+    <marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker>
+    <marker id="l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e65100"/></marker>
+    <marker id="v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker>
+  </defs>
+  <rect width="1200" height="760" fill="#ffffff"/>
+  <text x="600" y="34" text-anchor="middle" font-size="24" font-weight="700" fill="#263238">Conexão Solidária: arquitetura</text>
+
+  <rect x="430" y="54" width="340" height="50" rx="8" fill="#eceff1" stroke="#607d8b"/>
+  <text x="600" y="85" text-anchor="middle">Público, Doador e Gestor da ONG</text>
+
+  <rect x="20" y="130" width="1160" height="540" rx="12" fill="#fafafa" stroke="#90a4ae" stroke-dasharray="7 5"/>
+  <text x="38" y="156" font-weight="700" fill="#546e7a">Kubernetes, namespace conexao-solidaria</text>
+
+  <g stroke="#1565c0" fill="#e3f2fd">
+    <rect x="430" y="166" width="340" height="56" rx="8"/>
+    <rect x="70" y="290" width="250" height="78" rx="8"/>
+    <rect x="430" y="290" width="340" height="78" rx="8"/>
+    <rect x="880" y="410" width="260" height="78" rx="8"/>
+  </g>
+  <g stroke="#e65100" fill="#fff3e0"><rect x="880" y="290" width="260" height="78" rx="8"/></g>
+  <g stroke="#6a1b9a" fill="#f3e5f5">
+    <rect x="70" y="440" width="250" height="68" rx="8"/>
+    <rect x="430" y="440" width="340" height="68" rx="8"/>
+    <rect x="880" y="566" width="260" height="68" rx="8"/>
+  </g>
+  <g stroke="#2e7d32" fill="#e8f5e9">
+    <rect x="70" y="566" width="170" height="68" rx="8"/>
+    <rect x="290" y="566" width="170" height="68" rx="8"/>
+    <rect x="510" y="566" width="260" height="68" rx="8"/>
+  </g>
+  <g text-anchor="middle" fill="#263238">
+    <text x="600" y="190" font-weight="700">Kong API Gateway</text><text x="600" y="210" font-size="13">porta 8000, rotas e validação do JWT</text>
+    <text x="195" y="318" font-weight="700">IdentidadeAPI</text><text x="195" y="338" font-size="13">login JWT, perfis</text><text x="195" y="356" font-size="13">e cadastro de doador</text>
+    <text x="600" y="318" font-weight="700">CampanhasAPI (2 réplicas)</text><text x="600" y="338" font-size="13">campanhas, transparência</text><text x="600" y="356" font-size="13">e recebimento da doação</text>
+    <text x="1010" y="318" font-weight="700">RabbitMQ</text><text x="1010" y="338" font-size="13">conexao.doacoes.processar</text><text x="1010" y="356" font-size="13">fila de erro: ..._error</text>
+    <text x="1010" y="438" font-weight="700">DoacoesWorker</text><text x="1010" y="458" font-size="13">soma a doação uma única vez</text><text x="1010" y="476" font-size="13">e grava a auditoria</text>
+    <text x="195" y="470" font-weight="700">SQL Server</text><text x="195" y="490" font-size="13">ConexaoSolidaria_Identidade</text>
+    <text x="600" y="470" font-weight="700">SQL Server</text><text x="600" y="490" font-size="13">ConexaoSolidaria_Campanhas</text>
+    <text x="1010" y="596" font-weight="700">MongoDB</text><text x="1010" y="616" font-size="13">auditoria_doacoes</text>
+    <text x="155" y="596" font-weight="700">Grafana</text><text x="155" y="616" font-size="13">dashboard, porta 3000</text>
+    <text x="375" y="596" font-weight="700">Prometheus</text><text x="375" y="616" font-size="13">coleta /metrics</text>
+    <text x="640" y="596" font-weight="700">Zabbix + PostgreSQL</text><text x="640" y="616" font-size="13">verifica /health, porta 8081</text>
+  </g>
+  <g fill="none" stroke="#37474f" stroke-width="2" marker-end="url(#s)">
+    <path d="M600 104V164"/>
+    <path d="M430 200H195V288"/>
+    <path d="M600 222V288"/>
+    <path d="M195 368V438"/>
+    <path d="M600 368V438"/>
+    <path d="M1010 488V564"/>
+  </g>
+  <g fill="none" stroke="#e65100" stroke-width="2.5" marker-end="url(#l)">
+    <path d="M770 329H878"/>
+    <path d="M1010 368V408"/>
+    <path d="M880 460H772"/>
+  </g>
+  <g fill="none" stroke="#2e7d32" stroke-width="2" marker-end="url(#v)"><path d="M240 600H288"/></g>
+  <g font-size="13" fill="#bf360c">
+    <text x="824" y="284" text-anchor="middle">DoacaoRecebidaEvent</text>
+    <text x="1022" y="393">consome</text>
+    <text x="825" y="450" text-anchor="middle">soma o total</text>
+  </g>
+  <text x="600" y="656" text-anchor="middle" font-size="13" fill="#2e7d32">Prometheus coleta /metrics e Zabbix consulta /health das duas APIs e do Worker. Prometheus também lê as filas do RabbitMQ.</text>
+
+  <g font-size="13" fill="#263238">
+    <path d="M40 705H80" stroke="#37474f" stroke-width="2" marker-end="url(#s)"/><text x="90" y="710">chamada síncrona</text>
+    <path d="M230 705H270" stroke="#e65100" stroke-width="2.5" marker-end="url(#l)"/><text x="280" y="710">fluxo assíncrono da doação</text>
+    <text x="500" y="710">CI: GitHub Actions compila, testa e publica as três imagens no GitHub Container Registry (GHCR) a cada push na main.</text>
+    <text x="40" y="738">Os dois bancos SQL Server ficam na mesma instância, para economizar memória no ambiente local.</text>
+  </g>
+</svg>

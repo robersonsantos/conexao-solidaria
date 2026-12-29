@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<!-- Fonte do justificativa-bancos.pdf: abra no navegador e use Imprimir > Salvar como PDF. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Conexão Solidária: justificativa dos bancos de dados</title>
+<style>
+@page { size: A4; margin: 18mm 17mm }
+body { font: 11pt/1.5 "Segoe UI", Arial, sans-serif; color: #222; margin: 0 }
+h1 { font-size: 20pt; margin: 0 0 2mm; color: #0d47a1 }
+h2 { font-size: 13.5pt; margin: 6mm 0 2mm; color: #0d47a1; break-after: avoid }
+p { margin: 0 0 2.5mm }
+.sub { color: #555 }
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 10pt }
+th, td { border: 1px solid #b0bec5; padding: 2mm; text-align: left; vertical-align: top }
+th { background: #e3f2fd }
+tr { break-inside: avoid }
+ul { margin: 0 0 3mm; padding-left: 6mm }
+li { margin-bottom: 1.2mm; break-inside: avoid }
+.diagrama { break-inside: avoid }
+img { width: 100% }
+</style>
+</head>
+<body>
+<h1>Justificativa dos bancos de dados</h1>
+<p class="sub">Conexão Solidária, Hackathon 11NETT, FIAP. Grupo 90.</p>
+<p>A solução usa <b>SQL Server</b> para usuários, campanhas e doações, e <b>MongoDB</b> para o histórico de auditoria das
+doações. Cada banco foi escolhido pelo tipo de dado que guarda.</p>
+<table>
+<tr><th>Dado</th><th>Banco</th><th>Quem grava</th><th>Motivo principal</th></tr>
+<tr><td>Usuários (gestor e doadores)</td><td>SQL Server<br>ConexaoSolidaria_Identidade</td><td>IdentidadeAPI</td><td>E-mail único garantido pelo banco</td></tr>
+<tr><td>Campanhas e doações</td><td>SQL Server<br>ConexaoSolidaria_Campanhas</td><td>CampanhasAPI (campanhas) e DoacoesWorker (doações e total)</td><td>Transação e valores exatos</td></tr>
+<tr><td>Auditoria das doações</td><td>MongoDB<br>auditoria_doacoes</td><td>DoacoesWorker</td><td>Histórico independente, com formato que pode evoluir</td></tr>
+</table>
+
+<h2>Por que SQL Server</h2>
+<ul>
+<li><b>Transação.</b> Registrar a doação e somar o total precisam acontecer juntos ou não acontecer. O Worker faz os dois na mesma transação, então o total é sempre a soma das doações registradas.</li>
+<li><b>Proteção contra duplicidade.</b> O RabbitMQ pode entregar a mesma mensagem mais de uma vez. O id da doação é a chave primária da tabela, e o banco não aceita a mesma doação duas vezes.</li>
+<li><b>Concorrência.</b> O total é somado com um UPDATE atômico. No teste com 100 doações simultâneas na mesma campanha, o total ficou exato.</li>
+<li><b>Dinheiro sem arredondamento.</b> Os valores usam decimal(18,2).</li>
+<li><b>Regras no banco.</b> Índice único para o e-mail e chave estrangeira entre doação e campanha.</li>
+<li><b>Experiência do grupo.</b> É o banco usado com Entity Framework Core e migrations nas fases anteriores do curso.</li>
+</ul>
+
+<h2>Por que MongoDB</h2>
+<ul>
+<li><b>Natureza do dado.</b> A auditoria é um documento por doação, lido inteiro e sem relacionamento com outras tabelas.</li>
+<li><b>Evolução.</b> Novos campos, como canal ou forma de pagamento, entram sem migration.</li>
+<li><b>Separação.</b> O histórico cresce sem pesar no banco que atende as campanhas e serve para conferência independente.</li>
+<li><b>Falha isolada.</b> Se o MongoDB cair, o total da campanha continua sendo atualizado. A gravação usa o id da doação como chave, então repetir a operação não gera duplicidade.</li>
+</ul>
+
+<h2>Alternativas consideradas</h2>
+<table>
+<tr><th>Alternativa</th><th>Por que não</th></tr>
+<tr><td>Só SQL Server</td><td>Atenderia o MVP com menos componentes, mas a auditoria dividiria espaço e carga com os dados principais.</td></tr>
+<tr><td>Só MongoDB</td><td>Transações entre documentos exigem um replica set, o que complica o ambiente local. As garantias relacionais já vêm prontas no SQL Server.</td></tr>
+<tr><td>Redis para o total</td><td>O cache poderia exibir um total desatualizado no painel público, e o volume do MVP não exige cache.</td></tr>
+</table>
+
+<h2>Limites conhecidos</h2>
+<ul>
+<li>CampanhasAPI e DoacoesWorker compartilham um banco, porque o enunciado pede que o Worker atualize o total da campanha. Para reduzir o acoplamento, só a CampanhasAPI altera o esquema e só o Worker escreve no total.</li>
+<li>Os dois bancos SQL ficam na mesma instância para economizar memória no ambiente local. Em produção, poderiam ser separados mudando a string de conexão.</li>
+<li>O Zabbix usa um PostgreSQL próprio, que é parte da ferramenta de monitoramento e não guarda dados da aplicação.</li>
+</ul>
+
+<div class="diagrama">
+<h2>Diagrama da arquitetura</h2>
+<img src="arquitetura.svg" alt="Diagrama da arquitetura">
+</div>
+</body>
+</html>
