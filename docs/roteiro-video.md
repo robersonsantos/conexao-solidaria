@@ -1,32 +1,36 @@
 # Roteiro do vídeo
 
-Limite do enunciado: **15 minutos**. Este roteiro soma cerca de 13. Mostre o funcionamento; não leia código.
+Limite do enunciado: **15 minutos**. As cenas seguem a ordem dos itens obrigatórios e comprovam a arquitetura e o
+funcionamento, sem leitura de código.
 
-## Antes de gravar
+| Cena | Item do enunciado | O que aparece |
+|---|---|---|
+| C01 | Abertura | Tela de título e o problema da ONG |
+| C02 | a. Diagrama de arquitetura | Diagrama, com destaque no Kong e nos três microsserviços |
+| C03 | a. Diagrama de arquitetura | Diagrama, com destaque no fluxo da doação: API, RabbitMQ, Worker e banco |
+| C04 | a. Diagrama de arquitetura | Diagrama, com destaque nos bancos e depois na observabilidade |
+| C05 | b. Pipeline de CI | Terminal: último commit e git push na main |
+| C06 | b. Pipeline de CI | GitHub Actions: a execução iniciada pelo push, em andamento |
+| C07 | b. Pipeline de CI | A mesma execução concluída, o resumo das imagens e o pacote publicado |
+| C08 | c. Pods no Kubernetes | Terminal: kubectl get pods e kubectl get services |
+| C09 | c. Grafana em tempo real | Dashboard do Grafana com tráfego real |
+| C10 | c. Observabilidade (Zabbix) | Dashboard do Zabbix com os três serviços disponíveis |
+| C11 | d.i Autenticação e token JWT | Swagger da Identidade: login do gestor e token. Swagger de Campanhas: Authorize |
+| C12 | d.ii Criação de campanha | Swagger de Campanhas: meta zero recusada (400) e campanha criada (201) |
+| C13 | d.iii Doação (preparação) | Swagger da Identidade: cadastro e login da doadora. Authorize com o novo token |
+| C14 | d.iii Payload e mensagem na fila | Terminal: Worker desligado. Swagger: payload e resposta 202. RabbitMQ: mensagem na fila e o seu conteúdo |
+| C15 | d.iii Prova pela API pública | API pública com total zero. Worker religado. Fila vazia. API pública com R$ 150 |
+| C16 | Encerramento | Repositório no GitHub e tela final |
 
-- Rode `scripts\subir.ps1` e espere uns 3 minutos, para o Zabbix ser configurado.
-- Rode `scripts\demo.ps1` duas ou três vezes, para o Grafana ter dados.
-- Deixe abertos e já logados: GitHub Actions, os dois Swaggers, RabbitMQ, Grafana e Zabbix.
-- Deixe um terminal na pasta do projeto. Não mostre o arquivo `k8s/.env` na gravação.
-- Tenha um CPF válido de teste.
+## Para reproduzir
 
-## Cenas
+- Suba o ambiente com `scripts\subir.ps1` e espere uns 3 minutos, para o Zabbix ser configurado.
+- Rode `scripts\demo.ps1` algumas vezes, para o Grafana ter dados.
+- Nas cenas da doação, desligue o Worker para a mensagem ficar visível na fila e religue em seguida:
 
-| Tempo | Item do enunciado | O que mostrar | O que dizer |
-|---|---|---|---|
-| 0:00 a 0:45 | Abertura | README no GitHub | Grupo 79, o problema da ONG e o objetivo do MVP |
-| 0:45 a 3:00 | **a.** Diagrama | `docs/arquitetura.svg` | Duas APIs e um Worker. A API publica o evento e não altera o total. SQL Server para o que exige transação, MongoDB para a auditoria. Prometheus, Grafana e Zabbix |
-| 3:00 a 4:45 | **b.** Pipeline de CI | Actions: faça um push simples e abra a execução; se demorar, mostre a anterior já concluída. Abra o job da imagem e o pacote no GHCR | Todo push na `main` compila, testa e gera a imagem Docker |
-| 4:45 a 5:30 | **c.** Pods | `kubectl --context docker-desktop get pods -n conexao-solidaria` | Todos os componentes no Kubernetes |
-| 5:30 a 7:00 | **c.** Observabilidade | Dashboard do Grafana, depois o do Zabbix | Requisições, CPU e memória por pod, fila e doações em tempo real. O Zabbix verifica a saúde dos serviços |
-| 7:00 a 8:00 | **d.i** JWT | Swagger da Identidade: login do gestor. No Swagger das Campanhas, *Authorize* | O token traz o perfil `GestorONG` |
-| 8:00 a 9:00 | **d.ii** Campanha | `POST /api/campanhas`. Repita com meta zero para mostrar o `400` | Regras de negócio validadas |
-| 9:00 a 9:45 | Doador | Cadastro e login do doador | CPF validado, senha com BCrypt |
-| 9:45 a 12:15 | **d.iii** Doação | No terminal, `scripts\demo.ps1 -MostrarFila`. Na pausa, abra a fila `conexao.doacoes.processar` no RabbitMQ e mostre a mensagem. Volte e pressione ENTER | O payload enviado, a mensagem na fila com o total ainda zerado, e o total atualizado pelo Worker |
-| 12:15 a 12:45 | **d.iii** Prova | `GET /api/transparencia/campanhas` no navegador e o Grafana com a doação | Consulta pública, sem login |
-| 12:45 a 13:15 | Encerramento | README | Resumo e bônus: testes no CI e API Gateway |
+```powershell
+kubectl scale deployment/doacoes-worker --replicas=0 -n conexao-solidaria
+kubectl scale deployment/doacoes-worker --replicas=1 -n conexao-solidaria
+```
 
-## Depois de gravar
-
-- Confira se nenhuma senha aparece no vídeo.
-- Publique e copie o link para o relatório de entrega.
+- Não mostre o arquivo `k8s/.env` nem as senhas na gravação.
