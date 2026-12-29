@@ -11,7 +11,7 @@ funcionamento, sem leitura de código.
 | C04 | a. Diagrama de arquitetura | Diagrama, com destaque nos bancos e depois na observabilidade |
 | C05 | b. Pipeline de CI | Terminal: último commit e git push na main |
 | C06 | b. Pipeline de CI | GitHub Actions: a execução iniciada pelo push, em andamento |
-| C07 | b. Pipeline de CI | A mesma execução concluída, o resumo das imagens e o pacote publicado |
+| C07 | b. Pipeline de CI | A mesma execução concluída, o job da imagem Docker e o pacote publicado |
 | C08 | c. Pods no Kubernetes | Terminal: kubectl get pods e kubectl get services |
 | C09 | c. Grafana em tempo real | Dashboard do Grafana com tráfego real |
 | C10 | c. Observabilidade (Zabbix) | Dashboard do Zabbix com os três serviços disponíveis |
