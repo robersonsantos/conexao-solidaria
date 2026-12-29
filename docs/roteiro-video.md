@@ -14,7 +14,7 @@ Limite do enunciado: **15 minutos**. Este roteiro soma cerca de 13. Mostre o fun
 
 | Tempo | Item do enunciado | O que mostrar | O que dizer |
 |---|---|---|---|
-| 0:00 a 0:45 | Abertura | README no GitHub | Grupo 90, o problema da ONG e o objetivo do MVP |
+| 0:00 a 0:45 | Abertura | README no GitHub | Grupo 79, o problema da ONG e o objetivo do MVP |
 | 0:45 a 3:00 | **a.** Diagrama | `docs/arquitetura.svg` | Duas APIs e um Worker. A API publica o evento e não altera o total. SQL Server para o que exige transação, MongoDB para a auditoria. Prometheus, Grafana e Zabbix |
 | 3:00 a 4:45 | **b.** Pipeline de CI | Actions: faça um push simples e abra a execução; se demorar, mostre a anterior já concluída. Abra o job da imagem e o pacote no GHCR | Todo push na `main` compila, testa e gera a imagem Docker |
 | 4:45 a 5:30 | **c.** Pods | `kubectl --context docker-desktop get pods -n conexao-solidaria` | Todos os componentes no Kubernetes |

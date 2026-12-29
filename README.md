@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/robersonsantos/conexao-solidaria/actions/workflows/ci.yml/badge.svg)](https://github.com/robersonsantos/conexao-solidaria/actions/workflows/ci.yml)
 
-MVP da plataforma de campanhas e doações da ONG Esperança Solidária. Hackathon 11NETT, FIAP, Grupo 90.
+MVP da plataforma de campanhas e doações da ONG Esperança Solidária. Hackathon 11NETT, FIAP, Grupo 79.
 
 O gestor da ONG cadastra campanhas, o doador faz a doação e o público acompanha o total arrecadado. A doação é
 processada de forma assíncrona: a API publica um evento no RabbitMQ e um Worker atualiza o total.
