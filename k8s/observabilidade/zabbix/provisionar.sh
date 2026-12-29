@@ -180,7 +180,7 @@ painel="$(jq -n --arg nome "$NOME" --arg grupo "$grupo" --argjson itens "$itens"
         fields: [
           campo(4; "itemid.0"; .value.id), campo(0; "rf_rate"; 10),
           campo(0; "show.0"; 2), campo(0; "show.1"; 3),
-          campo(0; "value_size"; 22), campo(0; "time_size"; 9),
+          campo(0; "value_size"; 17), campo(0; "time_size"; 9),
           campo(1; "thresholds.0.color"; "E57373"), campo(1; "thresholds.0.threshold"; "0"),
           campo(1; "thresholds.1.color"; "81C784"), campo(1; "thresholds.1.threshold"; "1")
         ]
