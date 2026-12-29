@@ -1,0 +1,70 @@
+# Rotas do Kong (DB-less). Este arquivo é um template: __JWT_KEY__ é trocado na subida do pod.
+#
+# As rotas são exatas ou limitadas por "/": o que não estiver listado aqui responde 404,
+# inclusive /metrics e /health dos serviços.
+# O plugin jwt encontra a credencial pela claim "iss" e confere a assinatura e a validade.
+# O perfil (GestorONG ou Doador) é verificado por cada API.
+_format_version: "3.0"
+
+consumers:
+  - username: conexao-solidaria
+    jwt_secrets:
+      - key: ConexaoSolidaria-Identidade
+        algorithm: HS256
+        secret: "__JWT_KEY__"
+
+services:
+  - name: identidade-api
+    url: http://identidade-api:8080
+    routes:
+      - name: autenticacao
+        paths: ["~/api/autenticacao/?$"]
+        strip_path: false
+
+      - name: doadores-cadastro
+        paths: ["~/api/doadores/?$"]
+        methods: ["POST"]
+        strip_path: false
+
+      - name: doadores-me
+        paths: ["~/api/doadores/me/?$"]
+        strip_path: false
+        plugins:
+          - name: jwt
+            config: &jwt
+              key_claim_name: iss
+              claims_to_verify: ["exp"]
+              # Token só no cabeçalho Authorization: na URL, ele iria parar nos logs de acesso.
+              uri_param_names: []
+
+      - name: docs-identidade
+        paths: ["~/docs/identidade(/|$)"]
+        methods: ["GET"]
+        strip_path: false
+
+  - name: campanhas-api
+    url: http://campanhas-api:8080
+    routes:
+      - name: transparencia
+        paths: ["~/api/transparencia(/|$)"]
+        methods: ["GET"]
+        strip_path: false
+
+      - name: campanhas
+        paths: ["~/api/campanhas(/|$)"]
+        strip_path: false
+        plugins:
+          - name: jwt
+            config: *jwt
+
+      - name: doacoes
+        paths: ["~/api/doacoes(/|$)"]
+        strip_path: false
+        plugins:
+          - name: jwt
+            config: *jwt
+
+      - name: docs-campanhas
+        paths: ["~/docs/campanhas(/|$)"]
+        methods: ["GET"]
+        strip_path: false

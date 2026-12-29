@@ -1,0 +1,72 @@
+# Configura o Zabbix pela API (senha, host, itens, triggers e dashboard), de forma idempotente.
+# É um CronJob porque o template de um Job é imutável: com o hash do Secret no nome, um Job fixo
+# faria o segundo `kubectl apply -k` falhar. Cada execução também desfaz alterações manuais.
+# Execução imediata:
+#   kubectl create job -n conexao-solidaria --from=cronjob/zabbix-provisionamento zabbix-provisionamento-manual
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: zabbix-provisionamento
+  namespace: conexao-solidaria
+  labels:
+    app: zabbix-provisionamento
+spec:
+  schedule: "*/2 * * * *"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 60
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 900
+      template:
+        metadata:
+          labels:
+            app: zabbix-provisionamento
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1997
+            runAsGroup: 1995
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: provisionamento
+              # Mesma imagem do servidor: já está no nó e traz curl, jq e psql.
+              image: zabbix/zabbix-server-pgsql:alpine-7.0.33
+              imagePullPolicy: IfNotPresent
+              command: ["bash", "/scripts/provisionar.sh"]
+              env:
+                - name: ZABBIX_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: conexao-secrets
+                      key: ZABBIX_PASSWORD
+                - name: ZABBIX_DB_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: conexao-secrets
+                      key: ZABBIX_DB_PASSWORD
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  memory: "32Mi"
+                  cpu: "20m"
+                limits:
+                  memory: "96Mi"
+                  cpu: "300m"
+              volumeMounts:
+                - name: scripts
+                  mountPath: /scripts
+          volumes:
+            - name: scripts
+              configMap:
+                name: zabbix-provisionamento

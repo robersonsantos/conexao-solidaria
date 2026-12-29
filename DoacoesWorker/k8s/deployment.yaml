@@ -1,0 +1,109 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: doacoes-worker
+  namespace: conexao-solidaria
+  labels:
+    app: doacoes-worker
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: doacoes-worker
+  template:
+    metadata:
+      labels:
+        app: doacoes-worker
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1654
+      containers:
+      - name: doacoes-worker
+        image: ghcr.io/robersonsantos/conexao-solidaria/doacoes-worker:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+          name: http
+        envFrom:
+        - configMapRef:
+            name: conexao-config
+        env:
+        # As senhas precisam vir antes das connection strings, que as usam via $(VAR).
+        - name: SA_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: conexao-secrets
+              key: SA_PASSWORD
+        - name: ConnectionStrings__Campanhas
+          value: "Server=sqlserver,1433;Database=ConexaoSolidaria_Campanhas;User Id=sa;Password=$(SA_PASSWORD);TrustServerCertificate=True"
+        - name: MONGO_USER
+          valueFrom:
+            secretKeyRef:
+              name: conexao-secrets
+              key: MONGO_USER
+        - name: MONGO_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: conexao-secrets
+              key: MONGO_PASSWORD
+        - name: MongoDb__ConnectionString
+          value: "mongodb://$(MONGO_USER):$(MONGO_PASSWORD)@mongodb:27017/?authSource=admin"
+        - name: RabbitMQ__Usuario
+          valueFrom:
+            secretKeyRef:
+              name: conexao-secrets
+              key: RABBITMQ_USER
+        - name: RabbitMQ__Senha
+          valueFrom:
+            secretKeyRef:
+              name: conexao-secrets
+              key: RABBITMQ_PASSWORD
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "50m"
+          limits:
+            memory: "384Mi"
+            cpu: "500m"
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+        # Até 5 minutos para SQL Server, RabbitMQ e MongoDB ficarem prontos na primeira subida.
+        startupProbe:
+          httpGet:
+            path: /health
+            port: http
+          periodSeconds: 5
+          timeoutSeconds: 5
+          failureThreshold: 60
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: http
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        livenessProbe:
+          httpGet:
+            path: /health/live
+            port: http
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 3
+        lifecycle:
+          preStop:
+            exec:
+              command: ["sleep", "5"]

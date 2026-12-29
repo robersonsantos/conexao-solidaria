@@ -1,0 +1,127 @@
+# A cada push na main: compila, testa e gera a imagem Docker dos três microsserviços.
+# Sem filtro de pastas de propósito: o enunciado exige execução em todo push na branch principal.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  REGISTRY: ghcr.io/robersonsantos/conexao-solidaria
+
+jobs:
+  build-test:
+    name: Build & Test (${{ matrix.pasta }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        pasta: [IdentidadeAPI, CampanhasAPI, DoacoesWorker]
+    defaults:
+      run:
+        working-directory: ${{ matrix.pasta }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore ${{ matrix.pasta }}.slnx
+
+      - name: Build
+        run: dotnet build ${{ matrix.pasta }}.slnx -c Release --no-restore
+
+      - name: Testes de unidade
+        run: >
+          dotnet test ${{ matrix.pasta }}.slnx -c Release --no-build
+          --logger "trx;LogFilePrefix=${{ matrix.pasta }}"
+          --logger "console;verbosity=normal"
+          --results-directory TestResults
+
+      - name: Publicar resultados dos testes
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: testes-${{ matrix.pasta }}
+          path: ${{ matrix.pasta }}/TestResults
+
+  manifestos:
+    name: Validar manifestos Kubernetes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Renderizar com Kustomize
+        run: |
+          cp k8s/.env.example k8s/.env
+          kubectl kustomize k8s > /tmp/manifestos.yaml
+          grep -E '^kind:' /tmp/manifestos.yaml | sort | uniq -c
+
+  imagem:
+    name: Imagem Docker (${{ matrix.imagem }})
+    needs: [build-test, manifestos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      PUBLICAR: ${{ github.ref == 'refs/heads/main' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - pasta: IdentidadeAPI
+            imagem: identidade-api
+          - pasta: CampanhasAPI
+            imagem: campanhas-api
+          - pasta: DoacoesWorker
+            imagem: doacoes-worker
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Login no GitHub Container Registry
+        if: env.PUBLICAR == 'true'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tag da imagem
+        id: meta
+        run: echo "tag=${GITHUB_SHA::7}-${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+
+      - name: Build e push
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.pasta }}
+          push: ${{ env.PUBLICAR == 'true' }}
+          tags: |
+            ${{ env.REGISTRY }}/${{ matrix.imagem }}:${{ steps.meta.outputs.tag }}
+            ${{ env.REGISTRY }}/${{ matrix.imagem }}:latest
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.imagem }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.imagem }}
+          provenance: false
+
+      - name: Resumo
+        if: env.PUBLICAR == 'true'
+        run: |
+          echo "### ${{ matrix.imagem }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Imagem publicada: \`${REGISTRY}/${{ matrix.imagem }}:${{ steps.meta.outputs.tag }}\`" >> "$GITHUB_STEP_SUMMARY"

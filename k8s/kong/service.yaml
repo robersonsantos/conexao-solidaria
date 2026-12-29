@@ -1,0 +1,16 @@
+# Ponto de entrada único das APIs: http://localhost:8000
+apiVersion: v1
+kind: Service
+metadata:
+  name: kong
+  namespace: conexao-solidaria
+  labels:
+    app: kong
+spec:
+  type: LoadBalancer
+  selector:
+    app: kong
+  ports:
+    - name: proxy
+      port: 8000
+      targetPort: proxy

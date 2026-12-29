@@ -1,0 +1,45 @@
+global:
+  scrape_interval: 10s
+  scrape_timeout: 5s
+  evaluation_interval: 10s
+
+scrape_configs:
+  # Descobre os pods do namespace anotados com prometheus.io/*.
+  - job_name: pods
+    kubernetes_sd_configs:
+      - role: pod
+        namespaces:
+          own_namespace: true
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+        action: keep
+        regex: "true"
+      - source_labels: [__meta_kubernetes_pod_phase]
+        action: drop
+        regex: Pending|Succeeded|Failed
+      - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+        regex: (.+)
+        target_label: __metrics_path__
+      - source_labels: [__meta_kubernetes_pod_ip, __meta_kubernetes_pod_annotation_prometheus_io_port]
+        regex: (.+);(\d+)
+        replacement: $1:$2
+        target_label: __address__
+      - source_labels: [__meta_kubernetes_pod_label_app]
+        target_label: app
+      - source_labels: [__meta_kubernetes_pod_name]
+        target_label: pod
+      # Muda a cada reinício do container: cada execução vira uma série própria e o
+      # dashboard soma contadores exatos, sem depender da detecção de reset.
+      - source_labels: [__meta_kubernetes_pod_container_id]
+        regex: .+://([0-9a-f]{12}).*
+        target_label: execucao
+
+  # /metrics agrega todas as filas; o endpoint detalhado traz uma série por fila.
+  - job_name: rabbitmq-filas
+    metrics_path: /metrics/detailed
+    params:
+      family: [queue_coarse_metrics]
+    static_configs:
+      - targets: ["rabbitmq:15692"]
+        labels:
+          app: rabbitmq

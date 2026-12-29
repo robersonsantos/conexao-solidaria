@@ -1,0 +1,44 @@
+# Sobe a solução inteira: kubectl apply -k k8s
+# Antes, crie k8s/.env a partir de k8s/.env.example (o scripts/subir.ps1 faz isso com senhas aleatórias).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: conexao-solidaria
+
+resources:
+  - namespace.yaml
+  - sqlserver/pvc.yaml
+  - sqlserver/deployment.yaml
+  - sqlserver/service.yaml
+  - rabbitmq/pvc.yaml
+  - rabbitmq/deployment.yaml
+  - rabbitmq/service.yaml
+  - mongodb/pvc.yaml
+  - mongodb/deployment.yaml
+  - mongodb/service.yaml
+  - kong/deployment.yaml
+  - kong/service.yaml
+  - ../IdentidadeAPI/k8s
+  - ../CampanhasAPI/k8s
+  - ../DoacoesWorker/k8s
+  - ./observabilidade
+
+# O nome gerado leva um sufixo com o hash do conteúdo, propagado para todas as referências:
+# mudou a configuração ou uma senha, os pods que a usam são recriados.
+secretGenerator:
+  - name: conexao-secrets
+    envs:
+      - .env
+
+configMapGenerator:
+  - name: conexao-config
+    literals:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - Jwt__Emissor=ConexaoSolidaria-Identidade
+      - Jwt__Audiencia=ConexaoSolidaria
+      - Jwt__ExpiracaoHoras=2
+      - RabbitMQ__Host=rabbitmq
+      - MongoDb__Database=conexao_solidaria
+  - name: kong-template
+    files:
+      - kong.yml=kong/kong.yml

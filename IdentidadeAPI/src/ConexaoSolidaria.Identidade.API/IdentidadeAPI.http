@@ -1,0 +1,62 @@
+@baseUrl = http://localhost:8080
+@gestorEmail = {{$processEnv GESTOR_EMAIL}}
+@gestorSenha = {{$processEnv GESTOR_SENHA}}
+@doadorEmail = maria.silva@example.com
+@doadorSenha = {{$processEnv DOADOR_SENHA}}
+@token = cole-aqui-o-token-devolvido-pelo-login
+
+### Login do gestor
+POST {{baseUrl}}/api/autenticacao
+Content-Type: application/json
+
+{
+  "email": "{{gestorEmail}}",
+  "senha": "{{gestorSenha}}"
+}
+
+### Cadastro de doador (201; repetir a chamada devolve 409)
+POST {{baseUrl}}/api/doadores
+Content-Type: application/json
+
+{
+  "nomeCompleto": "Maria da Silva",
+  "email": "{{doadorEmail}}",
+  "cpf": "529.982.247-25",
+  "senha": "{{doadorSenha}}"
+}
+
+### Cadastro com CPF inválido (400)
+POST {{baseUrl}}/api/doadores
+Content-Type: application/json
+
+{
+  "nomeCompleto": "Maria da Silva",
+  "email": "outra.maria@example.com",
+  "cpf": "111.111.111-11",
+  "senha": "{{doadorSenha}}"
+}
+
+### Login do doador
+POST {{baseUrl}}/api/autenticacao
+Content-Type: application/json
+
+{
+  "email": "{{doadorEmail}}",
+  "senha": "{{doadorSenha}}"
+}
+
+### Dados do doador autenticado (401 sem token, 403 com token de gestor)
+GET {{baseUrl}}/api/doadores/me
+Authorization: Bearer {{token}}
+
+### Saúde, com verificação do banco
+GET {{baseUrl}}/health
+
+### Saúde do processo
+GET {{baseUrl}}/health/live
+
+### Métricas
+GET {{baseUrl}}/metrics
+
+### Documento OpenAPI
+GET {{baseUrl}}/docs/identidade/v1.json

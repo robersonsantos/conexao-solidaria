@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+**/TestResults/
+**/.vs/
+**/*.user
+**/.env*
+**/launchSettings.json
+**/*.http
+k8s/
+tests/
+README.md
+Dockerfile
+.dockerignore

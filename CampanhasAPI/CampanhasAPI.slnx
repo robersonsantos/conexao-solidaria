@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ConexaoSolidaria.Campanhas.API/ConexaoSolidaria.Campanhas.API.csproj" />
+    <Project Path="src/ConexaoSolidaria.Campanhas.Application/ConexaoSolidaria.Campanhas.Application.csproj" />
+    <Project Path="src/ConexaoSolidaria.Campanhas.Domain/ConexaoSolidaria.Campanhas.Domain.csproj" />
+    <Project Path="src/ConexaoSolidaria.Campanhas.Infrastructure/ConexaoSolidaria.Campanhas.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ConexaoSolidaria.Campanhas.Application.Tests/ConexaoSolidaria.Campanhas.Application.Tests.csproj" />
+    <Project Path="tests/ConexaoSolidaria.Campanhas.Domain.Tests/ConexaoSolidaria.Campanhas.Domain.Tests.csproj" />
+  </Folder>
+</Solution>

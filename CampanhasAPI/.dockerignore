@@ -1,0 +1,12 @@
+**/bin/
+**/obj/
+**/TestResults/
+**/.vs/
+**/*.user
+**/.env
+**/.env.*
+k8s/
+tests/
+*.md
+Dockerfile
+.dockerignore

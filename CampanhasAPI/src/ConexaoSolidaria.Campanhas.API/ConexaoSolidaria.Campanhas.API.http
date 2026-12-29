@@ -1,0 +1,60 @@
+@host = http://localhost:8080
+# Tokens obtidos em POST /api/autenticacao, na Identidade API.
+@tokenGestor = cole-aqui-o-token-do-gestor
+@tokenDoador = cole-aqui-o-token-do-doador
+@idCampanha = 00000000-0000-0000-0000-000000000000
+
+### Painel público de transparência
+GET {{host}}/api/transparencia/campanhas
+
+### Criar campanha (GestorONG)
+POST {{host}}/api/campanhas
+Authorization: Bearer {{tokenGestor}}
+Content-Type: application/json
+
+{
+  "titulo": "Natal Solidário",
+  "descricao": "Cestas básicas para 200 famílias.",
+  "dataInicio": "2026-01-01T00:00:00-03:00",
+  "dataFim": "2030-12-24T23:59:59-03:00",
+  "metaFinanceira": 50000.00,
+  "status": "Ativa"
+}
+
+### Listar todas as campanhas (GestorONG)
+GET {{host}}/api/campanhas
+Authorization: Bearer {{tokenGestor}}
+
+### Detalhar campanha (GestorONG)
+GET {{host}}/api/campanhas/{{idCampanha}}
+Authorization: Bearer {{tokenGestor}}
+
+### Editar campanha (GestorONG)
+PUT {{host}}/api/campanhas/{{idCampanha}}
+Authorization: Bearer {{tokenGestor}}
+Content-Type: application/json
+
+{
+  "titulo": "Natal Solidário",
+  "descricao": "Cestas básicas para 300 famílias.",
+  "dataInicio": "2026-01-01T00:00:00-03:00",
+  "dataFim": "2030-12-24T23:59:59-03:00",
+  "metaFinanceira": 75000.00,
+  "status": "Ativa"
+}
+
+### Doar (Doador): responde 202 e o total é atualizado depois pelo Worker
+POST {{host}}/api/doacoes
+Authorization: Bearer {{tokenDoador}}
+Content-Type: application/json
+
+{
+  "idCampanha": "{{idCampanha}}",
+  "valorDoacao": 150.00
+}
+
+### Saúde
+GET {{host}}/health
+
+### Métricas
+GET {{host}}/metrics

@@ -1,0 +1,35 @@
+# AMQP e métricas: só dentro do cluster.
+apiVersion: v1
+kind: Service
+metadata:
+  name: rabbitmq
+  namespace: conexao-solidaria
+  labels:
+    app: rabbitmq
+spec:
+  selector:
+    app: rabbitmq
+  ports:
+    - name: amqp
+      port: 5672
+      targetPort: amqp
+    - name: prometheus
+      port: 15692
+      targetPort: prometheus
+---
+# Interface de administração: http://localhost:15672
+apiVersion: v1
+kind: Service
+metadata:
+  name: rabbitmq-management
+  namespace: conexao-solidaria
+  labels:
+    app: rabbitmq
+spec:
+  type: LoadBalancer
+  selector:
+    app: rabbitmq
+  ports:
+    - name: management
+      port: 15672
+      targetPort: management

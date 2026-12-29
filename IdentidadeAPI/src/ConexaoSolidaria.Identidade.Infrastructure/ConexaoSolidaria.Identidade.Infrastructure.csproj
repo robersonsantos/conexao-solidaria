@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="BCrypt.Net-Next" Version="4.2.1" />
+    <!-- Dependência transitiva do IdentityModel, fixada na versão sem a CVE-2026-128145. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
+    <!-- Mesma versão usada pelo Microsoft.AspNetCore.Authentication.JwtBearer 10.0.16. -->
+    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.19.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ConexaoSolidaria.Identidade.Application\ConexaoSolidaria.Identidade.Application.csproj" />
+    <ProjectReference Include="..\ConexaoSolidaria.Identidade.Domain\ConexaoSolidaria.Identidade.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,26 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: conexao-solidaria
+resources:
+  - prometheus.yaml
+  - grafana.yaml
+  - zabbix-postgres.yaml
+  - zabbix.yaml
+  - zabbix-provisionamento.yaml
+# O sufixo de hash reinicia os pods quando um arquivo de configuração muda.
+configMapGenerator:
+  - name: prometheus-config
+    files:
+      - prometheus/prometheus.yml
+  - name: grafana-datasources
+    files:
+      - grafana/datasource.yml
+  - name: grafana-dashboard-provider
+    files:
+      - grafana/provider.yml
+  - name: grafana-dashboards
+    files:
+      - grafana/conexao-solidaria.json
+  - name: zabbix-provisionamento
+    files:
+      - zabbix/provisionar.sh
